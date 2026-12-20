@@ -14,7 +14,7 @@ This repository holds the **OpenAPI 3.1 spec**, a **Postman collection** and lin
 |:---|:---|:---|
 | PHP 8.1+ | `composer require gondas33/evita-amenzi-php` | [evita-amenzi-php](https://github.com/gondas33/evita-amenzi-php) |
 | Node.js / TypeScript | `npm install evita-amenzi` | [evita-amenzi-node](https://github.com/gondas33/evita-amenzi-node) |
-| Python 3.9+ | `pip install evita-amenzi` | [evita-amenzi-python](https://github.com/gondas33/evita-amenzi-python) |
+| Python 3.10+ | `pip install evita-amenzi` | [evita-amenzi-python](https://github.com/gondas33/evita-amenzi-python) |
 | n8n | `n8n-nodes-evita-amenzi` (Settings > Community nodes) | [n8n-nodes-evita-amenzi](https://github.com/gondas33/n8n-nodes-evita-amenzi) |
 
 ## Get a key
