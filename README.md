@@ -75,6 +75,10 @@ Documents result (`inspection_data`):
 
 Full reference: [openapi.yaml](openapi.yaml) (also [openapi.json](openapi.json)), and the portal docs at [api.evita-amenzi.ro/portal/docs-v1](https://api.evita-amenzi.ro/portal/docs-v1).
 
+## MCP server (AI assistants)
+
+Remote MCP server (Streamable HTTP) at `https://api.evita-amenzi.ro/api/mcp`, header `X-API-Key: YOUR_API_KEY`. Tools: `lookup_plate`, `start_documents_check`, `get_documents_result`, `list_documents_checks`. Same prices as the REST API. Listed in the [MCP Registry](https://registry.modelcontextprotocol.io/) as `ro.evita-amenzi/romanian-plates` ([server.json](server.json)).
+
 ## Postman
 
 Import [postman_collection.json](postman_collection.json), set the `apiKey` variable and send **Car details by plate**.
