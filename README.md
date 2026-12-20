@@ -19,7 +19,7 @@ This repository holds the **OpenAPI 3.1 spec**, a **Postman collection** and lin
 
 ## Get a key
 
-Create an account at [api.evita-amenzi.ro/portal/signup](https://api.evita-amenzi.ro/portal/signup?src=github&lang=en). You get the key as soon as you confirm your email. The test plate **`B123ABC`** is free on every key, so you can build and test your integration before buying credits.
+Create an account at [api.evita-amenzi.ro/portal/signup](https://api.evita-amenzi.ro/portal/signup?src=github&lang=en). The key comes by email. The test plate **`B123ABC`** is free on every key, so you can build and test your integration before buying credits.
 
 ## Quick start
 
@@ -108,7 +108,7 @@ API REST pentru mașini înmatriculate în România. Trimiți numărul de înmat
 
 În acest repository găsești **specificația OpenAPI 3.1**, o **colecție Postman** și linkuri către bibliotecile oficiale pentru PHP, Node.js, Python și n8n (tabelul de mai sus).
 
-**Cheie API:** îți faci cont pe [api.evita-amenzi.ro/portal/signup](https://api.evita-amenzi.ro/portal/signup?src=github) și primești cheia după ce confirmi emailul. Numărul de test **`B123ABC`** e gratuit pe orice cheie, chiar și fără credite.
+**Cheie API:** îți faci cont pe [api.evita-amenzi.ro/portal/signup](https://api.evita-amenzi.ro/portal/signup?src=github) și primești cheia pe email. Numărul de test **`B123ABC`** e gratuit pe orice cheie, chiar și fără credite.
 
 **Exemplu:**
 
