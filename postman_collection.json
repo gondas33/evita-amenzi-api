@@ -1,0 +1,212 @@
+{
+  "info": {
+    "_postman_id": "3df60226-1087-5344-854b-a301dc676c30",
+    "name": "Evita Amenzi API (Romanian vehicle data)",
+    "description": "Romanian vehicle data by plate number, and RCA / ITP / rovinieta / ARR expiry dates.\n\nSet `apiKey` in the collection variables. Get a key at https://api.evita-amenzi.ro/portal/signup?src=postman . The test plate B123ABC is free.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.evita-amenzi.ro"
+    },
+    {
+      "key": "apiKey",
+      "value": "YOUR_API_KEY"
+    },
+    {
+      "key": "plate",
+      "value": "B123ABC"
+    },
+    {
+      "key": "vin",
+      "value": "VF1CB0A0F20507251"
+    }
+  ],
+  "item": [
+    {
+      "name": "Lookup (v1)",
+      "item": [
+        {
+          "name": "Car details by plate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/car-details",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "car-details"
+              ]
+            },
+            "description": "VIN and technical data. 1 credit per successful lookup; not found is free; B123ABC is free.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plate_number\": \"{{plate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Documents (v2)",
+      "item": [
+        {
+          "name": "Start documents task",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/cars/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "cars",
+                "add"
+              ]
+            },
+            "description": "1 v2 credit.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plate_number\": \"{{plate}}\",\n  \"vin\": \"{{vin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Poll documents task",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/cars/get?plate={{plate}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "cars",
+                "get"
+              ],
+              "query": [
+                {
+                  "key": "plate",
+                  "value": "{{plate}}"
+                }
+              ]
+            },
+            "description": "Free. Repeat until status is completed."
+          },
+          "response": []
+        },
+        {
+          "name": "List open tasks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/cars/list",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "cars",
+                "list"
+              ]
+            },
+            "description": "Free."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel task",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v2/cars/delete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "cars",
+                "delete"
+              ]
+            },
+            "description": "Free, the credit is not returned.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plate_number\": \"{{plate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

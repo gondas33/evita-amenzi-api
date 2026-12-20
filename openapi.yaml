@@ -1,0 +1,368 @@
+openapi: 3.1.0
+info:
+  title: Evita Amenzi API
+  version: 1.0.0
+  summary: Romanian vehicle data by license plate, and document expiry dates (RCA, ITP, rovinieta, ARR).
+  description: |
+    Vehicle data for cars registered in Romania.
+
+    - **Lookup (v1):** send a Romanian plate number, get the VIN and technical data
+      (make, model, year, engine size, power, weight, seats, fuel). One credit per
+      successful lookup. Lookups that find nothing are free.
+    - **Documents (v2):** send a plate and VIN, then poll until the expiry dates of the
+      motor insurance (RCA) and its insurer, the technical inspection (ITP), the road
+      vignette (rovinieta) and the transport licence (ARR) are ready. One v2 credit per task;
+      polling is free.
+
+    Get a key at https://api.evita-amenzi.ro/portal/signup. The test plate `B123ABC`
+    is free on every key, also with an empty balance.
+
+    Prices (public list, VAT not included): EUR 0.15 per successful v1 lookup,
+    EUR 0.80 per v2 task. Credits are prepaid from the portal by card, from EUR 50.
+  contact:
+    name: Evita Amenzi
+    email: office@evita-amenzi.ro
+    url: https://evita-amenzi.ro/api-inmatriculare
+  license:
+    name: MIT (this specification)
+    identifier: MIT
+  termsOfService: https://evita-amenzi.ro/termeni-si-conditii/
+servers:
+  - url: https://api.evita-amenzi.ro
+security:
+  - ApiKey: []
+tags:
+  - name: Lookup
+    description: Vehicle data by plate number (v1 credits).
+  - name: Documents
+    description: RCA, ITP, rovinieta and ARR expiry dates by plate and VIN (v2 credits).
+paths:
+  /api/v1/car-details:
+    post:
+      tags: [Lookup]
+      operationId: carDetails
+      summary: Look up a vehicle by Romanian plate number
+      description: |
+        Returns the VIN and technical data for a plate registered in Romania.
+        One credit per successful lookup; "not found" answers cost nothing.
+        The plate `B123ABC` is a free test plate.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plate_number]
+              properties:
+                plate_number:
+                  type: string
+                  description: Romanian plate number. Spaces and hyphens are accepted.
+                  pattern: '^[A-Za-z0-9 \-]+$'
+                  examples: [B123ABC, CJ 12 XYZ]
+            example:
+              plate_number: B123ABC
+      responses:
+        '200':
+          description: Vehicle found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarDetailsResponse'
+              example:
+                success: true
+                data:
+                  error: 0
+                  errorInfo: '0'
+                  exist: 1
+                  type: 1
+                  plate: ''
+                  vin: VF1CB0A0F20507251
+                  civ: ''
+                  make: RENAULT
+                  model: CLIO
+                  variant: ''
+                  year: 1999
+                  cc: 1149
+                  kw: 43
+                  weight: 1420
+                  seats: 5
+                  fuel: 1
+                  implicitUsage: ''
+                error: null
+                meta:
+                  credits_used: 0
+                  credits_remaining: 120
+                  response_time_ms: 210
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '402':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '500':
+          $ref: '#/components/responses/Error'
+  /api/v2/cars/add:
+    post:
+      tags: [Documents]
+      operationId: createDocumentsTask
+      summary: Start a documents check for a plate and VIN
+      description: |
+        Creates a task and charges one v2 credit. Poll `GET /api/v2/cars/get` until
+        `status` is `completed`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plate_number, vin]
+              properties:
+                plate_number:
+                  type: string
+                  examples: [B123ABC]
+                vin:
+                  type: string
+                  minLength: 17
+                  maxLength: 17
+                  examples: [VF1CB0A0F20507251]
+      responses:
+        '201':
+          description: Task created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+              example:
+                success: true
+                data:
+                  plate_number: B123ABC
+                  vin: VF1CB0A0F20507251
+                  status: processing
+                  message: Task created. Poll GET /cars/get?plate=B123ABC for results.
+                  credits_charged: 1
+                  credit_balance: 49
+                error: null
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '402':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+  /api/v2/cars/get:
+    get:
+      tags: [Documents]
+      operationId: getDocumentsTask
+      summary: Poll a documents task
+      description: |
+        Free. Returns `status: processing` until the data is ready, then the result once
+        with `status: completed`. Asking again after that returns 410: start a new task.
+      parameters:
+        - name: plate
+          in: query
+          required: true
+          schema:
+            type: string
+          example: B123ABC
+      responses:
+        '200':
+          description: Task status, with the data once completed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+              examples:
+                processing:
+                  value:
+                    success: true
+                    data:
+                      plate_number: B123ABC
+                      vin: VF1CB0A0F20507251
+                      status: processing
+                      message: Data is being processed. Please try again in a few moments.
+                    error: null
+                completed:
+                  value:
+                    success: true
+                    data:
+                      plate_number: B123ABC
+                      vin: VF1CB0A0F20507251
+                      status: completed
+                      message: Task completed. Data delivered successfully.
+                      inspection_data:
+                        rez_rov: '2026-09-25'
+                        rez_rar: '2027-03-23'
+                        rez_aid: '2026-12-15'
+                        rez_arr: not_required
+                        aid_insurer: Allianz Tiriac
+                        radiat: 0
+                      rov_type: 12 luni
+                    error: null
+        '401':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '410':
+          $ref: '#/components/responses/Error'
+  /api/v2/cars/list:
+    get:
+      tags: [Documents]
+      operationId: listDocumentsTasks
+      summary: List open documents tasks
+      responses:
+        '200':
+          description: Open tasks and the v2 credit balance.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: {type: boolean}
+                  data:
+                    type: object
+                    properties:
+                      tasks:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+                      active_tasks: {type: integer}
+                      credit_balance: {type: integer}
+                  error: {type: [string, 'null']}
+              example:
+                success: true
+                data:
+                  tasks: []
+                  active_tasks: 0
+                  credit_balance: 49
+                error: null
+        '401':
+          $ref: '#/components/responses/Error'
+  /api/v2/cars/delete:
+    delete:
+      tags: [Documents]
+      operationId: deleteDocumentsTask
+      summary: Cancel an open documents task
+      description: Free. The credit of a cancelled task is not returned. `POST` is accepted too.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plate_number]
+              properties:
+                plate_number: {type: string}
+      responses:
+        '200':
+          description: Task removed.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  responses:
+    Error:
+      description: |
+        Error. `error` says what went wrong, for example `API key is required` (401),
+        `Invalid API key` (401), `Insufficient credits` (402), `API key is disabled` (403),
+        `No vehicle data found` (404), `Task completed. ...` (410). Errors cost no credits.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            success: false
+            data: null
+            error: Insufficient credits
+            meta: []
+  schemas:
+    Error:
+      type: object
+      required: [success, error]
+      properties:
+        success: {type: boolean, const: false}
+        data: {type: 'null'}
+        error: {type: string}
+        meta: {type: array, maxItems: 0}
+    CarDetailsResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success: {type: boolean}
+        data: {$ref: '#/components/schemas/Vehicle'}
+        error: {type: [string, 'null']}
+        meta:
+          type: object
+          properties:
+            credits_used: {type: integer}
+            credits_remaining: {type: integer}
+            response_time_ms: {type: integer}
+    Vehicle:
+      type: object
+      description: |
+        Keys a key cannot see, or that are unknown for this car, are left out or empty.
+        Some keys are set to return only `vin`.
+      properties:
+        exist: {type: integer, description: '1 when the plate was found.'}
+        plate: {type: string}
+        vin: {type: string, description: Vehicle identification number.}
+        civ: {type: string, description: 'Registration certificate (CIV) series, when known.'}
+        type: {type: [integer, string], description: 'Vehicle category code (1 = passenger car).'}
+        make: {type: string}
+        model: {type: string}
+        variant: {type: string}
+        year: {type: [integer, string], description: Year of manufacture.}
+        cc: {type: [integer, string], description: Engine size in cm3.}
+        kw: {type: [integer, string], description: Engine power in kW.}
+        weight: {type: [integer, string], description: Maximum authorised mass in kg.}
+        seats: {type: [integer, string]}
+        fuel:
+          type: [integer, string]
+          description: |
+            Fuel code: 1 petrol, 2 diesel, 3 electric, 4 petrol + LPG, 5 petrol + alcohol,
+            6 hybrid (petrol), 7 hybrid (diesel), 8 other. Older records may hold the name as text.
+        implicitUsage: {type: string}
+        error: {type: integer}
+        errorInfo: {type: string}
+    TaskResponse:
+      type: object
+      properties:
+        success: {type: boolean}
+        data:
+          type: object
+          properties:
+            plate_number: {type: string}
+            vin: {type: string}
+            status: {type: string, enum: [processing, completed]}
+            message: {type: string}
+            credits_charged: {type: integer}
+            credit_balance: {type: integer}
+            inspection_data:
+              type: object
+              properties:
+                rez_aid: {type: [string, 'null'], description: 'RCA (motor insurance) expiry date, YYYY-MM-DD.'}
+                aid_insurer: {type: [string, 'null'], description: Insurer of the current RCA policy.}
+                rez_rar: {type: [string, 'null'], description: 'ITP (technical inspection) expiry date.'}
+                rez_rov: {type: [string, 'null'], description: Rovinieta (road vignette) expiry date.}
+                rez_arr: {type: [string, 'null'], description: ARR transport licence status.}
+                radiat: {type: [integer, 'null'], description: '0 registered, 1 deregistered, 2 not checked, 3 plate and VIN do not match.'}
+            rov_type: {type: [string, 'null'], description: 'Rovinieta period, for example "12 luni".'}
+        error: {type: [string, 'null']}
